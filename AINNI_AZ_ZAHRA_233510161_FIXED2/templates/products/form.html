@@ -1,0 +1,67 @@
+{% extends 'base.html' %}
+{% block title %}{{ action }} Produk - Beauty Journal{% endblock %}
+{% block page_title %}{{ action }} Produk{% endblock %}
+{% block page_subtitle %}{% if action == 'Tambah' %}Tambahkan produk skincare baru ke koleksimu{% else %}Perbarui info produk skincare{% endif %}{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div class="page-header-left">
+    <h3>{{ action }} Produk Skincare</h3>
+  </div>
+  <a href="{{ url_for('products.index') }}" class="btn-outline-pink">
+    <i class="bi bi-arrow-left me-1"></i> Kembali
+  </a>
+</div>
+
+<div class="row justify-content-center">
+  <div class="col-12 col-lg-7">
+    <div class="content-card">
+      <div class="content-card-header">
+        <h5>{% if action == 'Tambah' %}✨ Form Produk Baru{% else %}✏️ Edit Produk{% endif %}</h5>
+      </div>
+      <div class="content-card-body">
+        <form method="POST" novalidate>
+          <div class="mb-3">
+            <label class="form-label">Nama Produk <span style="color:var(--pink-500);">*</span></label>
+            <input type="text" name="product_name" class="form-control"
+                   placeholder="Contoh: Toner Niacinamide 10%"
+                   value="{{ product.product_name if product else request.form.get('product_name','') }}" required>
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label">Brand <span style="color:var(--pink-500);">*</span></label>
+            <input type="text" name="brand" class="form-control"
+                   placeholder="Contoh: Some By Mi, Wardah, dll"
+                   value="{{ product.brand if product else request.form.get('brand','') }}" required>
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label">Tipe Produk <span style="color:var(--pink-500);">*</span></label>
+            <select name="product_type" class="form-select" required>
+              <option value="" disabled {% if not product %}selected{% endif %}>Pilih tipe produk...</option>
+              {% set types = ['Cleanser', 'Toner', 'Essence', 'Serum', 'Moisturizer', 'Sunscreen', 'Eye Cream', 'Face Mask', 'Exfoliator', 'Spot Treatment', 'Face Oil', 'Lip Care', 'Lainnya'] %}
+              {% set current_type = product.product_type if product else request.form.get('product_type','') %}
+              {% for t in types %}
+                <option value="{{ t }}" {% if current_type == t %}selected{% endif %}>{{ t }}</option>
+              {% endfor %}
+            </select>
+          </div>
+
+          <div class="mb-4">
+            <label class="form-label">Deskripsi</label>
+            <textarea name="description" class="form-control" rows="4"
+                      placeholder="Kandungan, fungsi, atau catatan khusus tentang produk ini...">{{ product.description if product else request.form.get('description','') }}</textarea>
+          </div>
+
+          <div style="display:flex;gap:0.75rem;flex-wrap:wrap;">
+            <button type="submit" class="btn-pink">
+              <i class="bi bi-check-lg me-1"></i>{{ 'Simpan Produk' if action == 'Tambah' else 'Perbarui Produk' }}
+            </button>
+            <a href="{{ url_for('products.index') }}" class="btn-outline-pink">Batal</a>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

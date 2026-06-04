@@ -1,0 +1,71 @@
+{% extends 'auth_base.html' %}
+{% block title %}Login - Beauty Journal{% endblock %}
+
+{% block content %}
+<div class="auth-wrapper">
+  <div class="auth-card">
+    <div class="auth-logo">
+      <div class="logo-icon">🌸</div>
+      <h2>Selamat Datang</h2>
+      <p>Login untuk melanjutkan beauty journey kamu</p>
+    </div>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        {% for category, message in messages %}
+          <div class="alert alert-{{ category }} alert-dismissible fade show mb-3" role="alert">
+            {{ message }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+          </div>
+        {% endfor %}
+      {% endif %}
+    {% endwith %}
+
+    <form method="POST" action="{{ url_for('auth.login') }}" novalidate>
+      <div class="mb-3">
+        <label for="login_input" class="form-label">Username atau Email</label>
+        <div class="input-group">
+          <span class="input-group-text" style="background:var(--pink-50);border-color:var(--border-light);border-right:none;border-radius:12px 0 0 12px;">
+            <i class="bi bi-person-circle" style="color:var(--pink-400);"></i>
+          </span>
+          <input type="text" class="form-control" id="login_input" name="login_input"
+                 placeholder="Username atau email"
+                 style="border-left:none;border-radius:0 12px 12px 0;"
+                 value="{{ request.form.get('login_input', '') }}" required>
+        </div>
+      </div>
+
+      <div class="mb-3">
+        <label for="password" class="form-label">Password</label>
+        <div class="input-group">
+          <span class="input-group-text" style="background:var(--pink-50);border-color:var(--border-light);border-right:none;border-radius:12px 0 0 12px;">
+            <i class="bi bi-lock" style="color:var(--pink-400);"></i>
+          </span>
+          <input type="password" class="form-control" id="password" name="password"
+                 placeholder="Password kamu"
+                 style="border-left:none;border-radius:0 12px 12px 0;" required>
+        </div>
+      </div>
+
+      <div class="mb-4">
+        <div class="form-check">
+          <input class="form-check-input" type="checkbox" id="remember" name="remember"
+                 style="border-color:var(--pink-300);">
+          <label class="form-check-label" for="remember" style="font-size:0.85rem;color:var(--text-mid);">
+            Ingat saya
+          </label>
+        </div>
+      </div>
+
+      <button type="submit" class="btn-pink w-100 mb-3">
+        <i class="bi bi-box-arrow-in-right me-2"></i>Login
+      </button>
+    </form>
+
+    <p class="text-center mb-0" style="font-size:0.85rem;color:var(--text-light);">
+      Belum punya akun?
+      <a href="{{ url_for('auth.register') }}" style="color:var(--pink-500);font-weight:700;text-decoration:none;">Daftar sekarang</a>
+    </p>
+  </div>
+</div>
+{% endblock %}

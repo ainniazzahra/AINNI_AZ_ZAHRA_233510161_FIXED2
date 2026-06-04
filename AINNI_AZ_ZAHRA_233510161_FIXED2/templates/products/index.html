@@ -1,0 +1,81 @@
+{% extends 'base.html' %}
+{% block title %}Produk Skincare - Beauty Journal{% endblock %}
+{% block page_title %}Produk Skincare{% endblock %}
+{% block page_subtitle %}Kelola koleksi produk skincare kamu 💄{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div class="page-header-left">
+    <h3>Koleksi Produk</h3>
+    <p>Total {{ products|length }} produk tersimpan</p>
+  </div>
+  <a href="{{ url_for('products.create') }}" class="btn-pink">
+    <i class="bi bi-plus-lg me-1"></i> Tambah Produk
+  </a>
+</div>
+
+<div class="content-card">
+  {% if products %}
+  <div style="overflow-x:auto;">
+    <table class="table-pink">
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Nama Produk</th>
+          <th>Brand</th>
+          <th>Tipe Produk</th>
+          <th>Deskripsi</th>
+          <th>Ditambahkan</th>
+          <th style="text-align:center;">Aksi</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for product in products %}
+        <tr>
+          <td style="color:var(--text-light);font-size:0.8rem;">{{ loop.index }}</td>
+          <td>
+            <div style="font-weight:700;color:var(--text-dark);">{{ product.product_name }}</div>
+          </td>
+          <td>
+            <span class="badge-pink">{{ product.brand }}</span>
+          </td>
+          <td style="color:var(--text-mid);">{{ product.product_type }}</td>
+          <td style="color:var(--text-light);font-size:0.82rem;max-width:200px;">
+            {% if product.description %}
+              {{ product.description[:80] }}{% if product.description|length > 80 %}...{% endif %}
+            {% else %}
+              <em>Tidak ada deskripsi</em>
+            {% endif %}
+          </td>
+          <td style="color:var(--text-light);font-size:0.8rem;white-space:nowrap;">
+            {{ product.created_at.strftime('%d %b %Y') }}
+          </td>
+          <td style="text-align:center;white-space:nowrap;">
+            <a href="{{ url_for('products.edit', product_id=product.id) }}"
+               class="btn-outline-pink" style="font-size:0.78rem;padding:0.35rem 0.8rem;margin-right:0.25rem;display:inline-block;">
+              <i class="bi bi-pencil me-1"></i>Edit
+            </a>
+            <form action="{{ url_for('products.delete', product_id=product.id) }}" method="POST" style="display:inline;">
+              <button type="submit" class="btn-soft-danger btn-delete-confirm"
+                      data-confirm="Yakin mau hapus produk '{{ product.product_name }}'? Semua catatan pemakaian produk ini juga akan hilang!">
+                <i class="bi bi-trash me-1"></i>Hapus
+              </button>
+            </form>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="empty-state">
+    <div class="empty-icon">💄</div>
+    <h5>Belum ada produk</h5>
+    <p>Mulai tambahkan produk skincare favoritmu!</p>
+    <a href="{{ url_for('products.create') }}" class="btn-pink" style="display:inline-block;margin-top:1rem;">
+      <i class="bi bi-plus-lg me-1"></i>Tambah Produk Pertama
+    </a>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

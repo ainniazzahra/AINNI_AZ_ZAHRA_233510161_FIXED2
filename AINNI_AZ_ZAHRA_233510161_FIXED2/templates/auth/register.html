@@ -1,0 +1,86 @@
+{% extends 'auth_base.html' %}
+{% block title %}Daftar Akun - Beauty Journal{% endblock %}
+
+{% block content %}
+<div class="auth-wrapper">
+  <div class="auth-card">
+    <div class="auth-logo">
+      <div class="logo-icon">✨</div>
+      <h2>Beauty Journal</h2>
+      <p>Buat akun baru untuk mulai journey skincare kamu</p>
+    </div>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        {% for category, message in messages %}
+          <div class="alert alert-{{ category }} alert-dismissible fade show mb-3" role="alert">
+            {{ message }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+          </div>
+        {% endfor %}
+      {% endif %}
+    {% endwith %}
+
+    <form method="POST" action="{{ url_for('auth.register') }}" novalidate>
+      <div class="mb-3">
+        <label for="username" class="form-label">Username</label>
+        <div class="input-group">
+          <span class="input-group-text" style="background:var(--pink-50);border-color:var(--border-light);border-right:none;border-radius:12px 0 0 12px;">
+            <i class="bi bi-person" style="color:var(--pink-400);"></i>
+          </span>
+          <input type="text" class="form-control" id="username" name="username"
+                 placeholder="Masukkan username kamu"
+                 style="border-left:none;border-radius:0 12px 12px 0;"
+                 value="{{ request.form.get('username', '') }}" required>
+        </div>
+      </div>
+
+      <div class="mb-3">
+        <label for="email" class="form-label">Email</label>
+        <div class="input-group">
+          <span class="input-group-text" style="background:var(--pink-50);border-color:var(--border-light);border-right:none;border-radius:12px 0 0 12px;">
+            <i class="bi bi-envelope" style="color:var(--pink-400);"></i>
+          </span>
+          <input type="email" class="form-control" id="email" name="email"
+                 placeholder="Alamat email kamu"
+                 style="border-left:none;border-radius:0 12px 12px 0;"
+                 value="{{ request.form.get('email', '') }}" required>
+        </div>
+      </div>
+
+      <div class="mb-3">
+        <label for="password" class="form-label">Password</label>
+        <div class="input-group">
+          <span class="input-group-text" style="background:var(--pink-50);border-color:var(--border-light);border-right:none;border-radius:12px 0 0 12px;">
+            <i class="bi bi-lock" style="color:var(--pink-400);"></i>
+          </span>
+          <input type="password" class="form-control" id="password" name="password"
+                 placeholder="Minimal 6 karakter"
+                 style="border-left:none;border-radius:0 12px 12px 0;" required>
+        </div>
+      </div>
+
+      <div class="mb-4">
+        <label for="confirm_password" class="form-label">Konfirmasi Password</label>
+        <div class="input-group">
+          <span class="input-group-text" style="background:var(--pink-50);border-color:var(--border-light);border-right:none;border-radius:12px 0 0 12px;">
+            <i class="bi bi-lock-fill" style="color:var(--pink-400);"></i>
+          </span>
+          <input type="password" class="form-control" id="confirm_password" name="confirm_password"
+                 placeholder="Ulangi password kamu"
+                 style="border-left:none;border-radius:0 12px 12px 0;" required>
+        </div>
+      </div>
+
+      <button type="submit" class="btn-pink w-100 mb-3">
+        <i class="bi bi-sparkles me-2"></i>Buat Akun
+      </button>
+    </form>
+
+    <p class="text-center mb-0" style="font-size:0.85rem;color:var(--text-light);">
+      Sudah punya akun?
+      <a href="{{ url_for('auth.login') }}" style="color:var(--pink-500);font-weight:700;text-decoration:none;">Login sekarang</a>
+    </p>
+  </div>
+</div>
+{% endblock %}

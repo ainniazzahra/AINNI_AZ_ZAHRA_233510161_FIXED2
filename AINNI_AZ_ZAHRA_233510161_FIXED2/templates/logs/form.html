@@ -1,0 +1,119 @@
+{% extends 'base.html' %}
+{% block title %}{{ action }} Catatan Pemakaian - Beauty Journal{% endblock %}
+{% block page_title %}{{ action }} Catatan Pemakaian{% endblock %}
+{% block page_subtitle %}{% if action == 'Tambah' %}Rekam pemakaian produk skincare kamu hari ini{% else %}Perbarui catatan pemakaian{% endif %}{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div class="page-header-left">
+    <h3>{{ action }} Catatan Pemakaian</h3>
+  </div>
+  <a href="{{ url_for('logs.index') }}" class="btn-outline-pink">
+    <i class="bi bi-arrow-left me-1"></i> Kembali
+  </a>
+</div>
+
+<div class="row justify-content-center">
+  <div class="col-12 col-lg-7">
+    <div class="content-card">
+      <div class="content-card-header">
+        <h5>{% if action == 'Tambah' %}📝 Form Catatan Baru{% else %}✏️ Edit Catatan{% endif %}</h5>
+      </div>
+      <div class="content-card-body">
+        {% if not products %}
+          <div style="background:var(--pink-50);border:1px solid var(--border-light);border-radius:12px;padding:1.25rem;margin-bottom:1.25rem;text-align:center;">
+            <div style="font-size:1.5rem;margin-bottom:0.5rem;">💄</div>
+            <p style="margin:0;font-size:0.875rem;color:var(--text-mid);">
+              Kamu belum punya produk skincare.
+              <a href="{{ url_for('products.create') }}" style="color:var(--pink-500);font-weight:700;">Tambah produk dulu ya!</a>
+            </p>
+          </div>
+        {% endif %}
+
+        <form method="POST" novalidate>
+          <div class="mb-3">
+            <label class="form-label">Produk Skincare <span style="color:var(--pink-500);">*</span></label>
+            <select name="product_id" class="form-select" required {% if not products %}disabled{% endif %}>
+              <option value="" disabled {% if not log %}selected{% endif %}>Pilih produk...</option>
+              {% for product in products %}
+                <option value="{{ product.id }}"
+                  {% if log and log.product_id == product.id %}selected
+                  {% elif request.form.get('product_id') == product.id|string %}selected{% endif %}>
+                  {{ product.product_name }} ({{ product.brand }})
+                </option>
+              {% endfor %}
+            </select>
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label">Tanggal Pemakaian <span style="color:var(--pink-500);">*</span></label>
+            <input type="date" name="usage_date" class="form-control"
+                   value="{{ log.usage_date.isoformat() if log else request.form.get('usage_date','') }}" required>
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label">Waktu Pemakaian <span style="color:var(--pink-500);">*</span></label>
+            <div style="display:flex;gap:0.75rem;flex-wrap:wrap;">
+              {% set current_tod = log.time_of_day if log else request.form.get('time_of_day','') %}
+              {% for option in ['Pagi', 'Malam', 'Keduanya'] %}
+              <label style="flex:1;min-width:100px;cursor:pointer;">
+                <input type="radio" name="time_of_day" value="{{ option }}"
+                       {% if current_tod == option %}checked{% endif %}
+                       style="display:none;" class="tod-radio">
+                <div class="tod-label" style="
+                    border:2px solid var(--border-light);
+                    border-radius:12px;
+                    padding:0.75rem;
+                    text-align:center;
+                    font-weight:600;
+                    font-size:0.875rem;
+                    transition:all 0.2s;
+                    background: {% if current_tod == option %}var(--pink-100){% else %}white{% endif %};
+                    border-color: {% if current_tod == option %}var(--pink-400){% else %}var(--border-light){% endif %};
+                    color: {% if current_tod == option %}var(--pink-600){% else %}var(--text-mid){% endif %};">
+                  {% if option == 'Pagi' %}☀️{% elif option == 'Malam' %}🌙{% else %}🌅{% endif %}
+                  <div style="margin-top:0.25rem;">{{ option }}</div>
+                </div>
+              </label>
+              {% endfor %}
+            </div>
+          </div>
+
+          <div class="mb-4">
+            <label class="form-label">Catatan</label>
+            <textarea name="notes" class="form-control" rows="3"
+                      placeholder="Gimana kulit kamu setelah pakai produk ini?">{{ log.notes if log else request.form.get('notes','') }}</textarea>
+          </div>
+
+          <div style="display:flex;gap:0.75rem;flex-wrap:wrap;">
+            <button type="submit" class="btn-pink" {% if not products %}disabled{% endif %}>
+              <i class="bi bi-check-lg me-1"></i>{{ 'Simpan Catatan' if action == 'Tambah' else 'Perbarui Catatan' }}
+            </button>
+            <a href="{{ url_for('logs.index') }}" class="btn-outline-pink">Batal</a>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  document.querySelectorAll('.tod-radio').forEach(function(radio) {
+    radio.addEventListener('change', function() {
+      document.querySelectorAll('.tod-label').forEach(function(label) {
+        label.style.background = 'white';
+        label.style.borderColor = 'var(--border-light)';
+        label.style.color = 'var(--text-mid)';
+      });
+      if (this.checked) {
+        var label = this.nextElementSibling;
+        label.style.background = 'var(--pink-100)';
+        label.style.borderColor = 'var(--pink-400)';
+        label.style.color = 'var(--pink-600)';
+      }
+    });
+  });
+</script>
+{% endblock %}
